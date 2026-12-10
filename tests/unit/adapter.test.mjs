@@ -14,6 +14,11 @@ describe("FavCRM MCP bookings adapter", () => {
     expect(resolveFavcrmConnection({ connections: [SYNTHETIC_CONNECTION] }).state).toBe("active");
     expect(
       resolveFavcrmConnection({
+        connections: [{ ...SYNTHETIC_CONNECTION, oauth_scopes: ["events:read"] }],
+      }).state,
+    ).toBe("scope_missing");
+    expect(
+      resolveFavcrmConnection({
         connections: [{ ...SYNTHETIC_CONNECTION, status: "auth_expired" }],
       }).state,
     ).toBe("auth_expired");

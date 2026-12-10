@@ -178,6 +178,9 @@ export function resolveFavcrmConnection(listPayload: unknown): ConnectionResolut
   }
   const active = candidates.find((c) => c.status === "active" && !c.needs_review);
   if (active) {
+    if (!Array.isArray(active.oauth_scopes) || !active.oauth_scopes.includes("bookings:read")) {
+      return { state: "scope_missing", connection: active };
+    }
     return { state: "active", connection: active };
   }
   const needsReview = candidates.find((c) => c.status === "needs_review" || c.needs_review);
@@ -260,15 +263,13 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
       return resolveFavcrmConnection(listed);
     },
 
-    async startConnect(section, connectionId) {
-      const payload = connectionId
-        ? { connection_id: connectionId, section }
-        : {
-            endpoint_url: FAVCRM_PUBLIC_MCP_ENDPOINT,
-            name: FAVCRM_CONNECTION_NAME,
-            required_scopes: [...FAVCRM_BOOKING_SCOPES],
-            section,
-          };
+    async startConnect(section, _connectionId) {
+      const payload = {
+        endpoint_url: FAVCRM_PUBLIC_MCP_ENDPOINT,
+        name: FAVCRM_CONNECTION_NAME,
+        required_scopes: [...FAVCRM_BOOKING_SCOPES],
+        section,
+      };
       const res = await callHost("mcp.connect", payload, { keepAliveOnForbidden: true });
       const obj = asRecord(res);
       return {

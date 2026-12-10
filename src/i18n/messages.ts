@@ -27,6 +27,10 @@ export const MESSAGES_EN = {
     "Bookings connects over public OAuth 2.1 MCP with your booking workspace. Connect once to load live appointments, schedules, services, and payment summaries.",
   "conn.unconnected.ownerAction": "Connect provider",
   "conn.unconnected.memberHint": "Ask a workspace owner to connect the booking provider in this app.",
+  "conn.scopeMissing.title": "Authorize booking permissions",
+  "conn.scopeMissing.body":
+    "Your connected provider workspace does not yet include the bookings:read permission required by this app. Authorize booking access once to load appointments and schedules.",
+  "conn.scopeMissing.action": "Authorize bookings",
   "conn.pending.title": "Finish connecting your booking provider",
   "conn.pending.body":
     "An authorization flow is pending. Complete the OAuth sign-in or restart the connection below.",
@@ -179,6 +183,10 @@ export const MESSAGES_ZH_TW: Record<MessageKey, string> = {
     "預約管理透過公開 OAuth 2.1 MCP 與您已連結的預約工作區連線。完成連結後即可檢視即時預約、排班時段、服務項目與付款摘要。",
   "conn.unconnected.ownerAction": "連結服務",
   "conn.unconnected.memberHint": "請聯繫工作區擁有者在此應用程式中連結預約服務。",
+  "conn.scopeMissing.title": "授權預約存取權限",
+  "conn.scopeMissing.body":
+    "您已連結的外部工作區尚未授予此應用程式所需的 bookings:read 權限。請完成一次增量授權以載入預約與排程資料。",
+  "conn.scopeMissing.action": "授權預約權限",
   "conn.pending.title": "完成預約服務授權",
   "conn.pending.body": "目前有待完成的 OAuth 授權流程，請完成登入或於下方重新發起連線。",
   "conn.expired.title": "服務授權已過期",

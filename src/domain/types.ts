@@ -2,6 +2,7 @@ export type McpConnectionStatus =
   | "unconnected"
   | "pending_oauth"
   | "active"
+  | "scope_missing"
   | "auth_expired"
   | "needs_review"
   | "refused";

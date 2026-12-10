@@ -152,6 +152,23 @@ export function ConnectionBanner({
     );
   }
 
+  if (resolution.state === "scope_missing") {
+    return (
+      <div className="s-connect-card" role="region" aria-label={t("conn.scopeMissing.title")}>
+        <h3>{t("conn.scopeMissing.title")}</h3>
+        <p>{t("conn.scopeMissing.body")}</p>
+        {error && <ErrorNotice>{error}</ErrorNotice>}
+        {canConnect ? (
+          <Button variant="primary" size="sm" disabled={busy} onClick={() => onConnect(null)}>
+            {t("conn.scopeMissing.action")}
+          </Button>
+        ) : (
+          <p className="s-note-muted">{t("conn.unconnected.memberHint")}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="s-connect-card" role="region" aria-label={t("conn.unconnected.title")}>
       <h3>{t("conn.unconnected.title")}</h3>
