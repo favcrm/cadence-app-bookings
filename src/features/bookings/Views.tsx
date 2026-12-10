@@ -43,11 +43,16 @@ export function TodayView({
     return true;
   });
 
+  const hasPaymentStates = bookings.some((b) => b.paymentState !== "unknown");
   const pendingCount = queue?.matchedCount ?? bookings.filter((b) => b.status === "pending").length;
-  const unpaidCount = bookings.filter((b) => b.paymentState === "unpaid" && b.status !== "cancelled").length;
+  const unpaidCount = bookings.filter(
+    (b) => (b.paymentState === "unpaid" || b.paymentState === "partial") && b.status !== "cancelled",
+  ).length;
   const reviewCount = bookings.filter(
     (b) => b.paymentState === "review" || b.status === "reconciling",
   ).length;
+  const confirmedCount = bookings.filter((b) => b.status === "confirmed").length;
+  const completedCount = bookings.filter((b) => b.status === "completed").length;
 
   return (
     <div className="s-list-region">
@@ -61,12 +66,12 @@ export function TodayView({
           <span className="s-kpi-value num">{bookings.length}</span>
         </div>
         <div className="s-kpi-cell">
-          <span className="s-kpi-label">{t("kpi.unpaid")}</span>
-          <span className="s-kpi-value num">{unpaidCount}</span>
+          <span className="s-kpi-label">{t(hasPaymentStates ? "kpi.unpaid" : "kpi.confirmed")}</span>
+          <span className="s-kpi-value num">{hasPaymentStates ? unpaidCount : confirmedCount}</span>
         </div>
         <div className="s-kpi-cell">
-          <span className="s-kpi-label">{t("kpi.needsReview")}</span>
-          <span className="s-kpi-value num">{reviewCount}</span>
+          <span className="s-kpi-label">{t(hasPaymentStates ? "kpi.needsReview" : "kpi.completed")}</span>
+          <span className="s-kpi-value num">{hasPaymentStates ? reviewCount : completedCount}</span>
         </div>
       </div>
 
@@ -120,12 +125,12 @@ export function TodayView({
               header: t("col.customer"),
               cell: (r) => (
                 <button type="button" className="s-row-link" onClick={() => onSelectBooking(r)}>
-                  {r.customerName}
+                  {r.customerName || r.reference}
                 </button>
               ),
             },
-            { key: "service", header: t("col.service"), cell: (r) => r.serviceName },
-            { key: "outlet", header: t("col.outlet"), cell: (r) => r.outletName },
+            { key: "service", header: t("col.service"), cell: (r) => r.serviceName || "—" },
+            { key: "outlet", header: t("col.outlet"), cell: (r) => r.outletName || "—" },
             {
               key: "payment",
               header: t("col.payment"),
@@ -182,7 +187,7 @@ export function ScheduleView({
 
   const grouped = new Map<string, BookingRecord[]>();
   for (const row of dayBookings) {
-    const label = row.staffName ?? row.resourceName ?? row.outletName;
+    const label = row.staffName ?? row.resourceName ?? (row.outletName || t("app.allOutlets"));
     const list = grouped.get(label) ?? [];
     list.push(row);
     grouped.set(label, list);
@@ -239,7 +244,7 @@ export function ScheduleView({
                         {row.startTime}–{row.endTime}
                       </div>
                       <div>
-                        {row.customerName} · {row.serviceName}
+                        {row.customerName || row.reference} · {row.serviceName || "—"}
                       </div>
                     </div>
                     <BookingStatusPill status={row.status} />
@@ -318,7 +323,10 @@ export function BookingsListView({
       q &&
       !b.customerName.toLowerCase().includes(q) &&
       !b.reference.toLowerCase().includes(q) &&
-      !b.serviceName.toLowerCase().includes(q)
+      !b.serviceName.toLowerCase().includes(q) &&
+      !b.outletName.toLowerCase().includes(q) &&
+      !(b.staffName ?? "").toLowerCase().includes(q) &&
+      !(b.resourceName ?? "").toLowerCase().includes(q)
     ) {
       return false;
     }
@@ -392,7 +400,16 @@ export function BookingsListView({
           rows={filtered}
           rowKey={(r) => r.id}
           columns={[
-            { key: "ref", header: t("col.reference"), cellClassName: "num", cell: (r) => r.reference },
+            {
+              key: "ref",
+              header: t("col.reference"),
+              cellClassName: "num",
+              cell: (r) => (
+                <button type="button" className="s-row-link" onClick={() => onSelectBooking(r)}>
+                  {r.reference}
+                </button>
+              ),
+            },
             {
               key: "time",
               header: t("col.time"),
@@ -402,13 +419,16 @@ export function BookingsListView({
             {
               key: "customer",
               header: t("col.customer"),
-              cell: (r) => (
-                <button type="button" className="s-row-link" onClick={() => onSelectBooking(r)}>
-                  {r.customerName}
-                </button>
-              ),
+              cell: (r) =>
+                r.customerName ? (
+                  <button type="button" className="s-row-link" onClick={() => onSelectBooking(r)}>
+                    {r.customerName}
+                  </button>
+                ) : (
+                  <span className="s-note-muted">—</span>
+                ),
             },
-            { key: "service", header: t("col.service"), cell: (r) => r.serviceName },
+            { key: "service", header: t("col.service"), cell: (r) => r.serviceName || "—" },
             {
               key: "assignee",
               header: t("col.assignee"),
@@ -641,7 +661,7 @@ export function ResourcesView({
             rowKey={(r) => r.id}
             columns={[
               { key: "name", header: t("col.outlet"), cell: (r) => r.name },
-              { key: "tz", header: t("schedule.dateLabel"), cellClassName: "num", cell: (r) => r.timezone },
+              { key: "tz", header: t("col.timezone"), cellClassName: "num", cell: (r) => r.timezone },
               {
                 key: "status",
                 header: t("col.status"),

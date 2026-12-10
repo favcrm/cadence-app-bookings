@@ -117,19 +117,44 @@ function normalizeBookingStatus(raw: unknown): BookingStatus {
   return "pending";
 }
 
-function normalizePaymentState(raw: unknown, paidMinor: number, outstandingMinor: number): PaymentState {
+function normalizePaymentState(
+  raw: unknown,
+  paidMinor: number,
+  outstandingMinor: number,
+  hasPaymentData: boolean,
+): PaymentState {
   const v = asString(raw).toLowerCase();
   if (v === "paid" || v === "unpaid" || v === "partial" || v === "refunded" || v === "review") {
     return v;
   }
+  if (v === "partially_refunded") return "refunded";
+  if (v === "needs_review") return "review";
   if (paidMinor > 0 && outstandingMinor > 0) return "partial";
   if (paidMinor > 0 && outstandingMinor === 0) return "paid";
+  if (!hasPaymentData) return "unknown";
   return "unpaid";
+}
+
+function hasField(r: Record<string, unknown>, ...keys: string[]): boolean {
+  return keys.some((k) => r[k] !== undefined && r[k] !== null);
 }
 
 function mapBooking(raw: unknown): BookingRecord | null {
   const r = asRecord(raw);
   if (!r || typeof r.id !== "string") return null;
+  const hasPaymentData = hasField(
+    r,
+    "paymentState",
+    "payment_status",
+    "paidMinor",
+    "paid_minor",
+    "paidAmount",
+    "paid",
+    "outstandingMinor",
+    "outstanding_minor",
+    "outstandingAmount",
+    "outstanding",
+  );
   const paidMinor = toMinorUnits(r.paidMinor ?? r.paid_minor, r.paidAmount ?? r.paid);
   const outstandingMinor = toMinorUnits(
     r.outstandingMinor ?? r.outstanding_minor,
@@ -148,24 +173,93 @@ function mapBooking(raw: unknown): BookingRecord | null {
     endTime: asString(r.endTime ?? r.end_time),
     timezone: asString(r.timezone, "Asia/Hong_Kong"),
     status: normalizeBookingStatus(r.status),
-    paymentState: normalizePaymentState(r.paymentState ?? r.payment_status, paidMinor, outstandingMinor),
+    paymentState: normalizePaymentState(
+      r.paymentState ?? r.payment_status,
+      paidMinor,
+      outstandingMinor,
+      hasPaymentData,
+    ),
     priceMinor,
     paidMinor,
     outstandingMinor,
     refundedMinor,
     currency: asString(r.currency, "HKD"),
-    customerId: asString(r.customerId ?? r.customer_id),
-    customerName: asString(r.customerName ?? r.customer_name, "Guest"),
+    customerId: asString(r.customerId ?? r.customer_id ?? r.accountId ?? r.account_id),
+    customerName: asString(r.customerName ?? r.customer_name ?? r.accountName ?? r.account_name),
     serviceId: asString(r.serviceId ?? r.service_id),
-    serviceName: asString(r.serviceName ?? r.service_name, "Service"),
+    serviceName: asString(r.serviceName ?? r.service_name),
     outletId: asString(r.outletId ?? r.outlet_id),
-    outletName: asString(r.outletName ?? r.outlet_name, "Main location"),
+    outletName: asString(r.outletName ?? r.outlet_name),
     staffId: asNullableString(r.staffId ?? r.staff_id),
     staffName: asNullableString(r.staffName ?? r.staff_name),
     resourceId: asNullableString(r.resourceId ?? r.resource_id),
     resourceName: asNullableString(r.resourceName ?? r.resource_name),
     notes: asNullableString(r.notes),
     multiService: r.multiService === true || r.multi_service === true,
+  };
+}
+
+export function enrichBookingsWithCatalog(
+  items: BookingRecord[],
+  catalog: {
+    outlets: OutletItem[];
+    services: ServiceItem[];
+    staff: StaffMemberItem[];
+    resources: ResourceItem[];
+  },
+): BookingRecord[] {
+  const outletMap = new Map(catalog.outlets.map((o) => [o.id, o.name]));
+  const serviceMap = new Map(catalog.services.map((s) => [s.id, s.name]));
+  const staffMap = new Map<string, string>();
+  for (const s of catalog.staff) {
+    staffMap.set(s.id, s.name);
+    if (s.userId) staffMap.set(s.userId, s.name);
+  }
+  const resourceMap = new Map(catalog.resources.map((r) => [r.id, r.name]));
+
+  return items.map((item) => ({
+    ...item,
+    serviceName: item.serviceName || serviceMap.get(item.serviceId) || "",
+    outletName: item.outletName || outletMap.get(item.outletId) || "",
+    staffName: item.staffName ?? (item.staffId ? staffMap.get(item.staffId) ?? null : null),
+    resourceName:
+      item.resourceName ?? (item.resourceId ? resourceMap.get(item.resourceId) ?? null : null),
+  }));
+}
+
+export function enrichSlotsWithCatalog(
+  slots: AvailableSlot[],
+  catalog: {
+    staff: StaffMemberItem[];
+    resources: ResourceItem[];
+  },
+): AvailableSlot[] {
+  const staffMap = new Map<string, string>();
+  for (const s of catalog.staff) {
+    staffMap.set(s.id, s.name);
+    if (s.userId) staffMap.set(s.userId, s.name);
+  }
+  const resourceMap = new Map(catalog.resources.map((r) => [r.id, r.name]));
+
+  return slots.map((slot) => ({
+    ...slot,
+    staffName: slot.staffName ?? (slot.staffId ? staffMap.get(slot.staffId) ?? null : null),
+    resourceName:
+      slot.resourceName ?? (slot.resourceId ? resourceMap.get(slot.resourceId) ?? null : null),
+  }));
+}
+
+export function mergeBookingDetail(base: BookingRecord, fresh: BookingRecord): BookingRecord {
+  return {
+    ...base,
+    ...fresh,
+    customerId: fresh.customerId || base.customerId,
+    customerName: fresh.customerName || base.customerName,
+    serviceName: fresh.serviceName || base.serviceName,
+    outletName: fresh.outletName || base.outletName,
+    staffName: fresh.staffName ?? base.staffName,
+    resourceName: fresh.resourceName ?? base.resourceName,
+    paymentState: fresh.paymentState !== "unknown" ? fresh.paymentState : base.paymentState,
   };
 }
 
@@ -213,9 +307,9 @@ export interface BookingsProviderAdapter {
   getAvailableSlots(conn: McpConnectionSummary, input: { serviceId: string; bookingDate: string; outletId?: string }): Promise<AvailableSlot[]>;
   searchCustomers(conn: McpConnectionSummary, query: string): Promise<CustomerLookupItem[]>;
   createBooking(conn: McpConnectionSummary, input: { customerId: string; serviceId: string; outletId: string; scheduleId: string; bookingDate: string; startTime: string; endTime: string; staffId?: string | null; resourceId?: string | null; notes?: string }): Promise<{ status: string; bookingId?: string }>;
-  rescheduleBooking(conn: McpConnectionSummary, input: { bookingId: string; bookingDate: string; startTime: string; endTime: string; scheduleId?: string }): Promise<{ status: string }>;
+  rescheduleBooking(conn: McpConnectionSummary, input: { bookingId: string; bookingDate: string; startTime: string; endTime: string; scheduleId: string }): Promise<{ status: string }>;
   previewCancellation(conn: McpConnectionSummary, bookingId: string, paid: boolean): Promise<CancellationPreview>;
-  executeCancellation(conn: McpConnectionSummary, input: { bookingId: string; previewToken: string; paid: boolean }): Promise<{ status: string }>;
+  executeCancellation(conn: McpConnectionSummary, input: { bookingId: string; previewToken: string; paid: boolean; refundMethod?: "manual" | "account_credit"; refundAmountMinor?: number; currency?: string }): Promise<{ status: string }>;
 }
 
 export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdapter {
@@ -346,11 +440,14 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
       const data = await runRead(conn, "get_booking_payment_summary", { bookingId });
       const paidMinor = toMinorUnits(data.paidMinor, data.paidAmount ?? data.paid);
       const outstandingMinor = toMinorUnits(data.outstandingMinor, data.outstandingAmount ?? data.outstanding);
-      const totalMinor = toMinorUnits(data.totalMinor, data.totalAmount ?? data.total);
+      const hasExplicitTotal = hasField(data, "totalMinor", "totalAmount", "total");
+      const totalMinor = hasExplicitTotal
+        ? toMinorUnits(data.totalMinor, data.totalAmount ?? data.total)
+        : paidMinor + outstandingMinor;
       const refundedMinor = toMinorUnits(data.refundedMinor, data.refundedAmount ?? data.refunded);
       return {
         bookingId,
-        status: normalizePaymentState(data.status, paidMinor, outstandingMinor),
+        status: normalizePaymentState(data.status, paidMinor, outstandingMinor, true),
         totalMinor,
         paidMinor,
         outstandingMinor,
@@ -376,7 +473,7 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
             currency: asString(r.currency, "HKD"),
             capacity: asNumber(r.capacity, 1),
             advanceNoticeMinutes: asNumber(r.advanceNoticeMinutes, 60),
-            active: r.active !== false,
+            active: typeof r.status === "string" ? r.status === "active" : r.active !== false,
             description: asNullableString(r.description),
           };
         })
@@ -452,7 +549,6 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
       const data = await runRead(conn, "get_available_slots", {
         serviceId: input.serviceId,
         date: input.bookingDate,
-        ...(input.outletId ? { outletId: input.outletId } : {}),
       });
       const items = Array.isArray(data.slots) ? data.slots : Array.isArray(data.items) ? data.items : [];
       return items
@@ -461,10 +557,10 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
           if (!r || typeof r.startTime !== "string") return null;
           return {
             scheduleId: asString(r.scheduleId, "sch_default"),
-            bookingDate: asString(r.bookingDate, input.bookingDate),
+            bookingDate: asString(r.date ?? r.bookingDate, input.bookingDate),
             startTime: r.startTime,
             endTime: asString(r.endTime),
-            remainingCapacity: asNumber(r.remainingCapacity, 1),
+            remainingCapacity: asNumber(r.availableSpots ?? r.remainingCapacity, 1),
             staffId: asNullableString(r.staffId),
             staffName: asNullableString(r.staffName),
             resourceId: asNullableString(r.resourceId),
@@ -492,16 +588,15 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
 
     async createBooking(conn, input) {
       const data = await runWrite(conn, "create_booking", {
-        customerId: input.customerId,
-        serviceId: input.serviceId,
         outletId: input.outletId,
+        serviceId: input.serviceId,
+        accountId: input.customerId,
         scheduleId: input.scheduleId,
         bookingDate: input.bookingDate,
         startTime: input.startTime,
         endTime: input.endTime,
         ...(input.staffId ? { staffId: input.staffId } : {}),
         ...(input.resourceId ? { resourceId: input.resourceId } : {}),
-        ...(input.notes ? { notes: input.notes } : {}),
       });
       return {
         status: asString(data.status, "executed"),
@@ -512,10 +607,10 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
     async rescheduleBooking(conn, input) {
       const data = await runWrite(conn, "reschedule_booking", {
         bookingId: input.bookingId,
+        scheduleId: input.scheduleId,
         bookingDate: input.bookingDate,
         startTime: input.startTime,
         endTime: input.endTime,
-        ...(input.scheduleId ? { scheduleId: input.scheduleId } : {}),
       });
       return { status: asString(data.status, "executed") };
     },
@@ -524,27 +619,41 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
       const op = paid ? "preview_paid_booking_cancellation" : "preview_booking_cancellation";
       const data = await runRead(conn, op, { bookingId });
       const token = asString(data.previewToken);
-      if (!token) throw new Error("Provider did not return a cancellation preview token");
+      if (!paid && !token) throw new Error("Provider did not return a cancellation preview token");
+      const allowedMethods = Array.isArray(data.allowedMethods)
+        ? data.allowedMethods.filter(
+            (m): m is "manual" | "account_credit" => m === "manual" || m === "account_credit",
+          )
+        : undefined;
       return {
         bookingId,
         previewToken: token,
-        customerName: asString(data.customerName, "Customer"),
-        serviceName: asString(data.serviceName, "Service"),
-        outletName: asString(data.outletName, "Location"),
+        customerName: asString(data.customerName),
+        serviceName: asString(data.serviceName),
+        outletName: asString(data.outletName),
         bookingDate: asString(data.bookingDate),
         startTime: asString(data.startTime),
-        refundMinor: toMinorUnits(data.refundMinor, data.refundAmount),
+        refundMinor: toMinorUnits(data.refundAmountMinor ?? data.refundMinor, data.refundAmount),
         currency: asString(data.currency, "HKD"),
         paidBlocking: paid && data.requiresDashboard === true,
+        ...(allowedMethods && allowedMethods.length > 0 ? { allowedMethods } : {}),
       };
     },
 
     async executeCancellation(conn, input) {
       const op = input.paid ? "request_paid_booking_cancellation" : "cancel_booking";
-      const data = await runWrite(conn, op, {
-        bookingId: input.bookingId,
-        previewToken: input.previewToken,
-      });
+      const args = input.paid
+        ? {
+            bookingId: input.bookingId,
+            refundMethod: input.refundMethod ?? "manual",
+            refundAmountMinor: input.refundAmountMinor ?? 0,
+            currency: input.currency ?? "HKD",
+          }
+        : {
+            bookingId: input.bookingId,
+            previewToken: input.previewToken,
+          };
+      const data = await runWrite(conn, op, args);
       return { status: asString(data.status, "executed") };
     },
   };

@@ -45,9 +45,11 @@ export const MESSAGES_EN = {
   "conn.refused.retry": "Try again",
 
   "kpi.pendingConfirmation": "Pending confirmation",
-  "kpi.todayTotal": "Today's appointments",
+  "kpi.todayTotal": "Appointments",
   "kpi.unpaid": "Unpaid balance",
   "kpi.needsReview": "Needs payment review",
+  "kpi.confirmed": "Confirmed",
+  "kpi.completed": "Completed",
 
   "status.all": "All",
   "status.pending": "Pending",
@@ -59,6 +61,7 @@ export const MESSAGES_EN = {
   "status.active": "Active",
   "status.inactive": "Inactive",
 
+  "payment.unknown": "—",
   "payment.unpaid": "Unpaid",
   "payment.paid": "Paid",
   "payment.partial": "Partial",
@@ -81,6 +84,7 @@ export const MESSAGES_EN = {
   "col.validity": "Validity",
   "col.redemptions": "Active uses",
   "col.kind": "Type",
+  "col.timezone": "Timezone",
   "col.action": "Action",
 
   "today.queueHeading": "Confirmation queue",
@@ -198,9 +202,11 @@ export const MESSAGES_ZH_TW: Record<MessageKey, string> = {
   "conn.refused.retry": "重試",
 
   "kpi.pendingConfirmation": "待確認預約",
-  "kpi.todayTotal": "今日預約數",
+  "kpi.todayTotal": "預約總數",
   "kpi.unpaid": "未付款項目",
   "kpi.needsReview": "待款項覆核",
+  "kpi.confirmed": "已確認",
+  "kpi.completed": "已完成",
 
   "status.all": "全部",
   "status.pending": "待確認",
@@ -212,6 +218,7 @@ export const MESSAGES_ZH_TW: Record<MessageKey, string> = {
   "status.active": "啟用中",
   "status.inactive": "已停用",
 
+  "payment.unknown": "—",
   "payment.unpaid": "未付款",
   "payment.paid": "已付款",
   "payment.partial": "部分付款",
@@ -234,6 +241,7 @@ export const MESSAGES_ZH_TW: Record<MessageKey, string> = {
   "col.validity": "效期",
   "col.redemptions": "使用中",
   "col.kind": "類型",
+  "col.timezone": "時區",
   "col.action": "操作",
 
   "today.queueHeading": "待確認清單",

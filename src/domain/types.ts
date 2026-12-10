@@ -44,7 +44,7 @@ export type BookingStatus =
   | "no_show"
   | "reconciling";
 
-export type PaymentState = "unpaid" | "paid" | "partial" | "refunded" | "review";
+export type PaymentState = "unknown" | "unpaid" | "paid" | "partial" | "refunded" | "review";
 
 export interface BookingRecord {
   id: string;
@@ -164,6 +164,7 @@ export interface CancellationPreview {
   refundMinor: number;
   currency: string;
   paidBlocking: boolean;
+  allowedMethods?: Array<"manual" | "account_credit">;
 }
 
 export interface ConfirmationQueueResult {

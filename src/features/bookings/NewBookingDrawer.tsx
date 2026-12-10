@@ -40,15 +40,14 @@ export function NewBookingDrawer({
   const [date, setDate] = useState(prefill?.date ?? todayStr);
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [slotKey, setSlotKey] = useState("");
-  const [notes, setNotes] = useState("");
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [busySubmit, setBusySubmit] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitErr, setSubmitErr] = useState<string | null>(null);
 
   useUnsavedEdits(
-    { customerId: "", outletId: outlets[0]?.id ?? "", serviceId: services[0]?.id ?? "", slotKey: "", notes: "" },
-    { customerId, outletId, serviceId, slotKey, notes },
+    { customerId: "", outletId: outlets[0]?.id ?? "", serviceId: services[0]?.id ?? "", slotKey: "" },
+    { customerId, outletId, serviceId, slotKey },
   );
 
   useEffect(() => {
@@ -133,7 +132,6 @@ export function NewBookingDrawer({
         endTime,
         ...(staffId ? { staffId } : {}),
         ...(resourceId ? { resourceId } : {}),
-        ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
       await onCreated();
       onClose();
@@ -251,18 +249,6 @@ export function NewBookingDrawer({
                       label: `${slot.startTime}–${slot.endTime}${slot.staffName ? ` · ${slot.staffName}` : ""}`,
                     }))}
                     full
-                  />
-                )}
-              </Field>
-
-              <Field label={t("form.notes")}>
-                {(props) => (
-                  <textarea
-                    {...props}
-                    className="field"
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
                   />
                 )}
               </Field>

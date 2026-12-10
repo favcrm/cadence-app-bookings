@@ -2,7 +2,11 @@ import { Button, ErrorNotice, Loading } from "@cadence/screen-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clientFor } from "../../bridge/services";
 import { scopeError, useCanvasReadOnly, useScope } from "../../bridge/scope";
-import { createFavcrmMcpAdapter } from "../../domain/favcrm-mcp-adapter";
+import {
+  createFavcrmMcpAdapter,
+  enrichBookingsWithCatalog,
+  enrichSlotsWithCatalog,
+} from "../../domain/favcrm-mcp-adapter";
 import type {
   AvailableSlot,
   BookingRecord,
@@ -115,7 +119,14 @@ function Mounted() {
             adapter.listResources(conn).catch(() => []),
           ]);
         setOutlets(outletsList);
-        setBookings(bookingPage.items);
+        setBookings(
+          enrichBookingsWithCatalog(bookingPage.items, {
+            outlets: outletsList,
+            services: servicesList,
+            staff: staffList,
+            resources: resourcesList,
+          }),
+        );
         setTotalBookings(bookingPage.total);
         setNextCursor(bookingPage.nextCursor);
         setServices(servicesList);
@@ -179,6 +190,11 @@ function Mounted() {
       active = false;
     };
   }, [adapter, connState, scheduleDate, scheduleOutletId, scheduleServiceId]);
+
+  const enrichedScheduleSlots = useMemo(
+    () => enrichSlotsWithCatalog(scheduleSlots, { staff, resources }),
+    [scheduleSlots, staff, resources],
+  );
 
   if (!snapshot) {
     const lost = scopeError();
@@ -261,7 +277,7 @@ function Mounted() {
       {activeConnection && section === "schedule" && (
         <ScheduleView
           bookings={bookings}
-          slots={scheduleSlots}
+          slots={enrichedScheduleSlots}
           outlets={outlets}
           services={services}
           selectedDate={scheduleDate}

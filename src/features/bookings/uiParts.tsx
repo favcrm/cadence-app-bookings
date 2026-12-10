@@ -29,6 +29,9 @@ export function BookingStatusPill({ status }: { status: BookingStatus }) {
 
 export function PaymentStatusPill({ state }: { state: PaymentState }) {
   const { t } = useLocale();
+  if (state === "unknown") {
+    return <span className="s-note-muted">{t("payment.unknown")}</span>;
+  }
   const tone: PillTone =
     state === "paid"
       ? "ok"

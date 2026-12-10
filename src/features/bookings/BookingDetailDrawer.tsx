@@ -11,7 +11,11 @@ import {
 } from "@cadence/screen-ui";
 import { useEffect, useState, type FormEvent } from "react";
 import { useUnsavedEdits } from "../../bridge/leave";
-import { formatMoneyMinor, type BookingsProviderAdapter } from "../../domain/favcrm-mcp-adapter";
+import {
+  formatMoneyMinor,
+  mergeBookingDetail,
+  type BookingsProviderAdapter,
+} from "../../domain/favcrm-mcp-adapter";
 import type {
   AvailableSlot,
   BookingPaymentSummary,
@@ -75,7 +79,7 @@ export function BookingDetailDrawer({
     ])
       .then(([d, p]) => {
         if (!active) return;
-        if (d) setDetail(d);
+        if (d) setDetail((prev) => mergeBookingDetail(prev, d));
         if (p) setPayment(p);
       })
       .finally(() => {
@@ -120,7 +124,7 @@ export function BookingDetailDrawer({
       return;
     }
     const [bookingDate, startTime, endTime, scheduleId] = selectedSlotKey.split("|");
-    if (!bookingDate || !startTime || !endTime) {
+    if (!bookingDate || !startTime || !endTime || !scheduleId) {
       setActionErr(t("form.errSlot"));
       return;
     }
@@ -169,6 +173,9 @@ export function BookingDetailDrawer({
         bookingId: detail.id,
         previewToken: cancelPreview.previewToken,
         paid: cancelPaid,
+        refundMethod: cancelPreview.allowedMethods?.[0] ?? "manual",
+        refundAmountMinor: cancelPreview.refundMinor,
+        currency: cancelPreview.currency,
       });
       setCancelPreview(null);
       await onUpdated();
@@ -194,8 +201,8 @@ export function BookingDetailDrawer({
       <DrawerShell
         kind="booking"
         label={detail.reference}
-        title={detail.customerName}
-        subtitle={`${detail.serviceName} · ${detail.bookingDate} ${detail.startTime}`}
+        title={detail.customerName || detail.reference}
+        subtitle={`${detail.serviceName || "—"} · ${detail.bookingDate} ${detail.startTime}`}
         pills={
           <div className="bk-actions">
             <BookingStatusPill status={detail.status} />
@@ -225,8 +232,8 @@ export function BookingDetailDrawer({
                         </span>
                       ),
                     },
-                    { key: "service", term: t("col.service"), value: detail.serviceName },
-                    { key: "outlet", term: t("col.outlet"), value: detail.outletName },
+                    { key: "service", term: t("col.service"), value: detail.serviceName || "—" },
+                    { key: "outlet", term: t("col.outlet"), value: detail.outletName || "—" },
                     {
                       key: "assignee",
                       term: t("col.assignee"),
