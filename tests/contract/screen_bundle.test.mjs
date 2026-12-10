@@ -97,6 +97,9 @@ describe("bookings built screen bundle contract", () => {
       expect(clientJs.includes(forbidden)).toBe(false);
     }
 
+    const messagesSource = readFileSync(resolve(root, "src/i18n/messages.ts"), "utf8");
+    expect(messagesSource).not.toMatch(/favcrm/i);
+
     const appMd = readFileSync(resolve(root, "app/app.md"), "utf8");
     expect(appMd).toContain("contracts: {app-screens: [1], screen-records: [1], screen-startup: [1]}");
     expect(appMd).toContain("Powered by FavCRM");
