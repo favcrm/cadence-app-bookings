@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bookings · Synthetic Host Preview</title>
+    <style>
+      :root {
+        --pv-bg: #282c34;
+        --pv-surface: #21252b;
+        --pv-surface-2: #2f343d;
+        --pv-border: #414854;
+        --pv-text: #f0f2f6;
+        --pv-muted: #a1aab9;
+        --pv-accent: #61afef;
+        --pv-on-accent: #21252b;
+        --pv-warn: #fbbf24;
+      }
+      :root[data-theme="light"] {
+        --pv-bg: #ffffff;
+        --pv-surface: #f9f9f9;
+        --pv-surface-2: #f4f4f4;
+        --pv-border: #e5e5e5;
+        --pv-text: #0d0d0d;
+        --pv-muted: #626262;
+        --pv-accent: #252525;
+        --pv-on-accent: #ffffff;
+        --pv-warn: #b45309;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--pv-bg);
+        color: var(--pv-text);
+        font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      .pv-shell {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .pv-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 10px 18px;
+        background: var(--pv-surface);
+        border-bottom: 1px solid var(--pv-border);
+      }
+      .pv-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pv-title {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .pv-badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid var(--pv-border);
+        background: var(--pv-surface-2);
+        color: var(--pv-warn);
+      }
+      .pv-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .pv-btn {
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 5px;
+        border: 1px solid var(--pv-border);
+        background: var(--pv-surface-2);
+        color: var(--pv-text);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .pv-btn[aria-pressed="true"] {
+        background: var(--pv-accent);
+        border-color: var(--pv-accent);
+        color: var(--pv-on-accent);
+        font-weight: 600;
+      }
+      .pv-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 0 18px;
+        background: var(--pv-surface);
+        border-bottom: 1px solid var(--pv-border);
+      }
+      .pv-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      .pv-tab {
+        padding: 10px 12px;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--pv-muted);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .pv-tab[aria-selected="true"] {
+        color: var(--pv-accent);
+        border-bottom-color: var(--pv-accent);
+      }
+      .pv-meta {
+        font-size: 12px;
+        color: var(--pv-muted);
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+      .pv-stage {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+        min-height: 0;
+      }
+      .pv-frame-wrap {
+        width: 100%;
+        max-width: 1360px;
+        background: var(--pv-surface);
+        border: 1px solid var(--pv-border);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 130px);
+      }
+      .pv-frame-wrap.is-canvas {
+        max-width: 720px;
+      }
+      #bookings-frame {
+        width: 100%;
+        flex: 1;
+        min-height: 760px;
+        border: 0;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pv-shell">
+      <header class="pv-topbar">
+        <div class="pv-brand">
+          <span class="pv-title">Bookings · Powered by FavCRM</span>
+          <span class="pv-badge">SYNTHETIC FIXTURES · MessageChannel Screen Preview</span>
+        </div>
+        <div class="pv-controls">
+          <label for="sel-scenario" style="font-size: 12px; color: var(--pv-muted)">Scenario</label>
+          <select id="sel-scenario" class="pv-btn" aria-label="Preview scenario">
+            <option value="connected_owner">Connected (Owner)</option>
+            <option value="connected_member">Connected (Member · read-only)</option>
+            <option value="unconnected_owner">Unconnected (Owner)</option>
+            <option value="auth_expired">Auth Expired</option>
+            <option value="needs_review">Needs Review</option>
+          </select>
+          <button id="btn-surface" class="pv-btn" type="button" aria-pressed="false">
+            Surface: Full App
+          </button>
+          <button id="btn-theme" class="pv-btn" type="button" aria-pressed="false">Theme: Dark</button>
+          <button id="btn-locale" class="pv-btn" type="button" aria-pressed="false">Locale: EN</button>
+        </div>
+      </header>
+      <nav class="pv-nav" aria-label="App sections">
+        <div id="pv-tabs" class="pv-tabs"></div>
+        <span id="pv-status" class="pv-meta">Handshaking…</span>
+      </nav>
+      <main class="pv-stage">
+        <div id="pv-frame-wrap" class="pv-frame-wrap">
+          <iframe
+            id="bookings-frame"
+            title="Bookings Sandboxed Screen"
+            sandbox="allow-scripts allow-same-origin"
+          ></iframe>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/dev/preview/host.ts"></script>
+  </body>
+</html>

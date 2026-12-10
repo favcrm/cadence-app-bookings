@@ -1,0 +1,38 @@
+{
+  "name": "cadence-app-bookings",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-preview.mjs",
+    "dev:sandbox": "node scripts/dev_sandbox.mjs",
+    "typecheck": "node scripts/build_screen.mjs --typecheck-only",
+    "build": "node scripts/build_screen.mjs",
+    "verify": "node scripts/verify_screen.mjs",
+    "package": "node scripts/package_app.mjs",
+    "test": "bun test tests/unit/adapter.test.mjs tests/unit/locale_catalog.test.mjs tests/unit/skills_package.test.mjs tests/unit/dev_sandbox.test.mjs tests/contract/screen_bundle.test.mjs"
+  },
+  "cadence": {
+    "app": "bookings",
+    "dev": "node scripts/dev-preview.mjs",
+    "sandbox_dev": "node scripts/dev_sandbox.mjs",
+    "check": "bun run verify"
+  },
+  "dependencies": {
+    "@cadence/app-kit": "file:app-kit",
+    "@cadence/screen-ui": "file:.cadence-ui/cadence-screen-ui-1.0.0.tgz",
+    "@hugeicons/core-free-icons": "4.3.0",
+    "@hugeicons/react": "1.1.10",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@types/react": "19.2.9",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "typescript": "5.9.3",
+    "vite": "8.2.2",
+    "yaml": "2.8.1"
+  }
+}

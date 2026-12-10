@@ -1,0 +1,134 @@
+{
+  "contract": "app-screens/v2",
+  "app": "bookings",
+  "entry": "client.js",
+  "startup": [
+    "runtime.js",
+    "client.js"
+  ],
+  "assets": [
+    {
+      "name": "runtime.js",
+      "media_type": "text/javascript",
+      "size": 191026,
+      "sha256": "sha256:ab06550088481e2627f192cc81521d6fd5aabc0ec9af962bb00479da6b0c1486"
+    },
+    {
+      "name": "client.js",
+      "media_type": "text/javascript",
+      "size": 123482,
+      "sha256": "sha256:3952b999acf779fd9f444ea6315e2ccd9ce7464a16cad1001311ce3b1f93f1a4"
+    },
+    {
+      "name": "bookings.css",
+      "media_type": "text/css",
+      "size": 28199,
+      "sha256": "sha256:12a51773e393d977631d6de7cdac9d361717c54722bc322d289a531aa620e015"
+    }
+  ],
+  "provenance": {
+    "source_digest": "sha256:9f94bde87bc3a4b37164c0c9bd91708edcdf614442667b24ac5751cf12a1b9d5",
+    "sdk_digest": "sha256:fd65c974511e63b3996e9fa7e438fb4e39df5f508d11636116ef150fcc123e35",
+    "toolchain_digest": "sha256:e21cfc8222db408abe6ba5a482520639d9cf4b96481c19aff4b4246af8a65e42"
+  },
+  "host_contract": "screen-records.v1",
+  "may": [
+    "records.call"
+  ],
+  "tools": {},
+  "operations": [
+    "mcp.connections.list",
+    "mcp.connect",
+    "mcp.call",
+    "mcp.write",
+    "screen.route.patch"
+  ],
+  "navigation": {
+    "section_query": "bookings",
+    "default_section": "today",
+    "sections": [
+      {
+        "id": "today",
+        "label": "Today",
+        "i18n": {
+          "zh-TW": {
+            "label": "今日"
+          }
+        }
+      },
+      {
+        "id": "schedule",
+        "label": "Schedule",
+        "i18n": {
+          "zh-TW": {
+            "label": "排程"
+          }
+        }
+      },
+      {
+        "id": "bookings",
+        "label": "Bookings",
+        "i18n": {
+          "zh-TW": {
+            "label": "預約"
+          }
+        }
+      },
+      {
+        "id": "services",
+        "label": "Services",
+        "i18n": {
+          "zh-TW": {
+            "label": "服務項目"
+          }
+        }
+      },
+      {
+        "id": "packages",
+        "label": "Packages",
+        "i18n": {
+          "zh-TW": {
+            "label": "服務套票"
+          }
+        }
+      },
+      {
+        "id": "resources",
+        "label": "Resources",
+        "i18n": {
+          "zh-TW": {
+            "label": "人員與資源"
+          }
+        }
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "booking",
+      "label": {
+        "en": "Booking by id",
+        "zh-TW": "指定預約"
+      },
+      "section": "bookings",
+      "params": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "id": "service",
+      "label": {
+        "en": "Service by id",
+        "zh-TW": "指定服務"
+      },
+      "section": "services",
+      "params": {
+        "id": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

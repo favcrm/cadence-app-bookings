@@ -1,0 +1,73 @@
+{
+  "contract": "app-chat/v1",
+  "app": "bookings",
+  "contexts": [
+    {
+      "id": "today",
+      "label": "Today",
+      "prompts": [
+        "Which bookings need confirmation today?",
+        "Show unpaid appointments arriving soon",
+        "Summarize today's booking volume by location"
+      ]
+    },
+    {
+      "id": "schedule",
+      "label": "Schedule",
+      "prompts": [
+        "Find open slots for this week",
+        "Check staff conflicts for tomorrow afternoon",
+        "Which resources have the highest utilization?"
+      ]
+    },
+    {
+      "id": "bookings",
+      "label": "Bookings",
+      "prompts": [
+        "Find a customer's upcoming bookings",
+        "Check available reschedule slots for this booking",
+        "Preview cancellation impact before cancelling"
+      ],
+      "record": {
+        "label": "Booking",
+        "prompts": [
+          "Inspect payment status for this booking",
+          "Find alternative slots to reschedule",
+          "Preview cancellation rules for this booking"
+        ]
+      }
+    },
+    {
+      "id": "services",
+      "label": "Services",
+      "prompts": [
+        "List active services and durations",
+        "Which services have open capacity this week?",
+        "Check minimum advance notice rules"
+      ],
+      "record": {
+        "label": "Service",
+        "prompts": [
+          "Show available slots for this service",
+          "Summarize duration and capacity"
+        ]
+      }
+    },
+    {
+      "id": "packages",
+      "label": "Packages",
+      "prompts": [
+        "List active prepaid service packages",
+        "Summarize session counts and validity windows"
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "Resources",
+      "prompts": [
+        "List active locations and staff",
+        "Check resource availability for tomorrow"
+      ]
+    }
+  ]
+}
