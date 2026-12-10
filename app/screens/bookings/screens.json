@@ -22,12 +22,12 @@
     {
       "name": "bookings.css",
       "media_type": "text/css",
-      "size": 28199,
-      "sha256": "sha256:12a51773e393d977631d6de7cdac9d361717c54722bc322d289a531aa620e015"
+      "size": 28352,
+      "sha256": "sha256:aea95b98ff11a83f99855edb5b88b2bf45248b58b86eeea033ee86fbef9c5bf7"
     }
   ],
   "provenance": {
-    "source_digest": "sha256:9f94bde87bc3a4b37164c0c9bd91708edcdf614442667b24ac5751cf12a1b9d5",
+    "source_digest": "sha256:129c321373824897c7261cceb55d685277c29337f5b448b52dc6e98ef948c161",
     "sdk_digest": "sha256:fd65c974511e63b3996e9fa7e438fb4e39df5f508d11636116ef150fcc123e35",
     "toolchain_digest": "sha256:e21cfc8222db408abe6ba5a482520639d9cf4b96481c19aff4b4246af8a65e42"
   },
