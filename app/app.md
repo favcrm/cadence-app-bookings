@@ -1,7 +1,7 @@
 ---
 app: bookings
 title: Bookings
-version: '0.1.0'
+version: '0.1.1'
 summary: Manage appointments, staff schedules, service catalogs, and session packages through your connected FavCRM account.
 needs:
   connections: []
@@ -20,7 +20,19 @@ listing:
     - View staff and resource schedules with real-time slot availability
     - Create and reschedule bookings using verified customer and slot lookups
     - Run mandatory cancellation previews showing exact refund impact before cancelling
-  screenshots: []
+  screenshots:
+    - file: assets/screenshot-today.svg
+      caption: Daily booking queue with confirmation and payment badges
+    - file: assets/screenshot-schedule.svg
+      caption: Live slot availability across locations, staff, and services
+  changes:
+    - version: '0.1.1'
+      notes:
+        - Stabilize refreshAll hook dependencies using functional state updates
+        - Add marketplace preview screenshots and Traditional Chinese listing copy
+    - version: '0.1.0'
+      notes:
+        - Initial Powered by FavCRM release with live schedules, booking, reschedule, and cancel preview
   setup: []
   data:
     stores:
@@ -32,6 +44,12 @@ listing:
       title: 預約管理
       tagline: 集中管理預約排程、服務項目與套票 — Powered by FavCRM
       summary: 透過已連結的 FavCRM 帳戶，統一管理預約確認清單、人員排班、服務項目與套票使用情況。
+      about: 預約管理為您的工作區提供跨門市預約佇列、人員與場地排班、服務項目與預付套票的統一控制台 — Powered by FavCRM。透過公開 OAuth 2.1 MCP 連結 FavCRM 後，Cadence 即時顯示可預約時段、預約明細與付款狀態，所有預約帳本、公開預約連結與客戶付款方式仍安全保留於 FavCRM。
+      can:
+        - 即時整理跨門市的每日待確認預約清單與近期行程
+        - 查看人員與場地排班，掌握即時可預約時段
+        - 透過已驗證的客戶與時段查詢建立或改期預約
+        - 取消預約前強制預覽影響摘要與退款說明，避免誤操作
 ---
 
 # Bookings — Powered by FavCRM

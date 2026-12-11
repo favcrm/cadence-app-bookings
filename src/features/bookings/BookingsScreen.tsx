@@ -136,8 +136,14 @@ function Mounted() {
 
         const defaultOutletId =
           outletFilter !== "all" ? outletFilter : outletsList[0]?.id ?? "";
-        if (!scheduleOutletId && outletsList[0]) setScheduleOutletId(outletsList[0].id);
-        if (!scheduleServiceId && servicesList[0]) setScheduleServiceId(servicesList[0].id);
+        if (outletsList[0]) {
+          const firstOutletId = outletsList[0].id;
+          setScheduleOutletId((prev) => prev || firstOutletId);
+        }
+        if (servicesList[0]) {
+          const firstServiceId = servicesList[0].id;
+          setScheduleServiceId((prev) => prev || firstServiceId);
+        }
         if (defaultOutletId) {
           const q = await adapter
             .listConfirmationQueue(conn, defaultOutletId, new Date().toISOString().slice(0, 10))
@@ -156,7 +162,7 @@ function Mounted() {
         setBusy(false);
       }
     },
-    [adapter, outletFilter, scheduleOutletId, scheduleServiceId],
+    [adapter, outletFilter],
   );
 
   useEffect(() => {

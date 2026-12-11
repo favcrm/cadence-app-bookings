@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <rect width="1200" height="750" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="1152" height="702" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="56" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#0F172A">Schedule &amp; Slot Finder</text>
+  <text x="296" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#64748B">Real-time open slots with staff and resource assignment</text>
+  <!-- Filters -->
+  <rect x="56" y="108" width="220" height="36" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="72" y="131" font-family="monospace" font-size="13" fill="#0F172A">2026-12-12</text>
+  <rect x="288" y="108" width="280" height="36" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="304" y="131" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#0F172A">Central Flagship Studio</text>
+  <rect x="580" y="108" width="320" height="36" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="596" y="131" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#0F172A">Private Consultation (60 min)</text>
+  <!-- Table -->
+  <rect x="56" y="168" width="1088" height="516" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="56" y="168" width="1088" height="42" rx="8" fill="#F8FAFC"/>
+  <line x1="56" y1="210" x2="1144" y2="210" stroke="#E2E8F0"/>
+  <text x="80" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">TIME WINDOW</text>
+  <text x="340" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">STAFF</text>
+  <text x="580" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">RESOURCE</text>
+  <text x="820" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">SPOTS</text>
+  <text x="980" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">ACTION</text>
+  <!-- Slot 1 -->
+  <text x="80" y="258" font-family="monospace" font-size="14" font-weight="600" fill="#0F172A">09:30 - 10:30</text>
+  <text x="340" y="258" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Alex Wong</text>
+  <text x="580" y="258" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Room A</text>
+  <rect x="820" y="240" width="70" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="855" y="256" text-anchor="middle" font-family="monospace" font-size="12" font-weight="500" fill="#047857">2 open</text>
+  <rect x="980" y="236" width="110" height="30" rx="6" fill="#18181B"/>
+  <text x="1035" y="255" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Book slot</text>
+  <line x1="56" y1="288" x2="1144" y2="288" stroke="#F1F5F9"/>
+  <!-- Slot 2 -->
+  <text x="80" y="332" font-family="monospace" font-size="14" font-weight="600" fill="#0F172A">11:00 - 12:00</text>
+  <text x="340" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Maya Lin</text>
+  <text x="580" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Room B</text>
+  <rect x="820" y="314" width="70" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="855" y="330" text-anchor="middle" font-family="monospace" font-size="12" font-weight="500" fill="#047857">1 open</text>
+  <rect x="980" y="310" width="110" height="30" rx="6" fill="#18181B"/>
+  <text x="1035" y="329" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Book slot</text>
+  <line x1="56" y1="362" x2="1144" y2="362" stroke="#F1F5F9"/>
+  <!-- Slot 3 -->
+  <text x="80" y="406" font-family="monospace" font-size="14" font-weight="600" fill="#0F172A">14:30 - 15:30</text>
+  <text x="340" y="406" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Alex Wong</text>
+  <text x="580" y="406" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Room A</text>
+  <rect x="820" y="388" width="70" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="855" y="404" text-anchor="middle" font-family="monospace" font-size="12" font-weight="500" fill="#047857">2 open</text>
+  <rect x="980" y="384" width="110" height="30" rx="6" fill="#18181B"/>
+  <text x="1035" y="403" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Book slot</text>
+</svg>
