@@ -1,7 +1,7 @@
 ---
 app: bookings
 title: Bookings
-version: '0.1.2'
+version: '0.1.3'
 summary: Manage appointments, staff schedules, service catalogs, and session packages through your connected FavCRM account.
 needs:
   connections: []
@@ -26,6 +26,9 @@ listing:
     - file: assets/screenshot-schedule.svg
       caption: Live slot availability across locations, staff, and services
   changes:
+    - version: '0.1.3'
+      notes:
+        - Invoke create and reschedule handlers directly so drawer actions work reliably in sandboxed iframes
     - version: '0.1.2'
       notes:
         - Align search_members MCP request parameter (search) and filter individual accounts for new bookings

@@ -1,5 +1,5 @@
 import { Button, DrawerShell, ErrorNotice, Field, Notice, Select } from "@cadence/screen-ui";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useUnsavedEdits } from "../../bridge/leave";
 import type { BookingsProviderAdapter } from "../../domain/favcrm-mcp-adapter";
 import type {
@@ -29,7 +29,6 @@ export function NewBookingDrawer({
   onCreated: () => Promise<void>;
 }) {
   const { t } = useLocale();
-  const formRef = useRef<HTMLFormElement>(null);
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const [customerQuery, setCustomerQuery] = useState("");
@@ -103,8 +102,7 @@ export function NewBookingDrawer({
     if (serviceId && date) void refreshSlots(serviceId, date, outletId);
   }, [serviceId, date, outletId]);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function submitBooking() {
     const errs: Record<string, string> = {};
     if (!customerId) errs.customer = t("form.errCustomer");
     if (!outletId) errs.outlet = t("form.errOutlet");
@@ -152,7 +150,15 @@ export function NewBookingDrawer({
           id: "create",
           label: t("form.newTitle"),
           panel: (
-            <form ref={formRef} id="bk-create-form" noValidate className="s-form-stack" onSubmit={handleSubmit}>
+            <form
+              id="bk-create-form"
+              noValidate
+              className="s-form-stack"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitBooking();
+              }}
+            >
               <div className="s-form-inline">
                 <Field label={t("form.customerSearch")}>
                   {(props) => (
@@ -270,7 +276,7 @@ export function NewBookingDrawer({
           variant="primary"
           size="sm"
           disabled={busySubmit}
-          onClick={() => formRef.current?.requestSubmit()}
+          onClick={() => void submitBooking()}
         >
           {t("form.submitCreate")}
         </Button>

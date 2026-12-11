@@ -9,7 +9,7 @@ import {
   Notice,
   Select,
 } from "@cadence/screen-ui";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useUnsavedEdits } from "../../bridge/leave";
 import {
   formatMoneyMinor,
@@ -117,8 +117,7 @@ export function BookingDetailDrawer({
     }
   }
 
-  async function handleRescheduleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function submitReschedule() {
     if (!selectedSlotKey) {
       setActionErr(t("form.errSlot"));
       return;
@@ -210,179 +209,177 @@ export function BookingDetailDrawer({
           </div>
         }
         warning={actionErr}
-        tab={tab}
-        onTab={setTab}
-        tabs={[
-          {
-            id: "summary",
-            label: t("drawer.tabSummary"),
-            panel: (
-              <div className="s-form-stack">
-                {loadingSub && <Loading>{t("app.loading")}</Loading>}
-                <Detail
-                  label={detail.reference}
-                  items={[
-                    { key: "ref", term: t("col.reference"), value: <span className="num">{detail.reference}</span> },
-                    {
-                      key: "time",
-                      term: t("col.time"),
-                      value: (
-                        <span className="num">
-                          {detail.bookingDate} {detail.startTime}–{detail.endTime} ({detail.timezone})
-                        </span>
-                      ),
-                    },
-                    { key: "service", term: t("col.service"), value: detail.serviceName || "—" },
-                    { key: "outlet", term: t("col.outlet"), value: detail.outletName || "—" },
-                    {
-                      key: "assignee",
-                      term: t("col.assignee"),
-                      value:
-                        [detail.staffName, detail.resourceName].filter(Boolean).join(" / ") || "—",
-                    },
-                  ]}
-                />
-                {hasPaymentActivity && detail.status !== "cancelled" && (
-                  <Notice>{t("drawer.paidRescheduleNote")}</Notice>
-                )}
-              </div>
-            ),
-          },
-          {
-            id: "payment",
-            label: t("drawer.tabPayment"),
-            panel: (
-              <div className="s-form-stack">
-                <Detail
-                  label={t("drawer.tabPayment")}
-                  items={[
-                    {
-                      key: "total",
-                      term: t("drawer.totalAmount"),
-                      value: (
-                        <span className="num">
-                          {formatMoneyMinor(
-                            payment?.totalMinor ?? detail.priceMinor,
-                            payment?.currency ?? detail.currency,
-                          )}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "paid",
-                      term: t("drawer.paidAmount"),
-                      value: (
-                        <span className="num">
-                          {formatMoneyMinor(
-                            payment?.paidMinor ?? detail.paidMinor,
-                            payment?.currency ?? detail.currency,
-                          )}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "outstanding",
-                      term: t("drawer.outstandingAmount"),
-                      value: (
-                        <span className="num">
-                          {formatMoneyMinor(
-                            payment?.outstandingMinor ?? detail.outstandingMinor,
-                            payment?.currency ?? detail.currency,
-                          )}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "refunded",
-                      term: t("drawer.refundedAmount"),
-                      value: (
-                        <span className="num">
-                          {formatMoneyMinor(
-                            payment?.refundedMinor ?? detail.refundedMinor,
-                            payment?.currency ?? detail.currency,
-                          )}
-                        </span>
-                      ),
-                    },
-                  ]}
-                />
-                <p className="s-note-muted">{t("drawer.paymentLedgerNote")}</p>
-              </div>
-            ),
-          },
-          {
-            id: "history",
-            label: t("drawer.tabHistory"),
-            panel: (
-              <Detail
-                label={t("drawer.tabHistory")}
-                items={[
-                  { key: "notes", term: t("drawer.notes"), value: detail.notes ?? t("drawer.noNotes") },
-                ]}
-              />
-            ),
-          },
-        ]}
-        edit={
+        tab={rescheduling ? "reschedule" : tab}
+        onTab={rescheduling ? undefined : setTab}
+        tabs={
           rescheduling
-            ? {
-                formId: "bk-reschedule-form",
-                title: t("drawer.reschedule"),
-                saveLabel: t("drawer.applyReschedule"),
-                pending: busyWrite,
-                onCancel: () => {
-                  setRescheduling(false);
-                  setActionErr(null);
-                },
-                body: (
-                  <form
-                    id="bk-reschedule-form"
-                    noValidate
-                    className="s-form-stack"
-                    onSubmit={handleRescheduleSubmit}
-                  >
-                    <div className="s-form-inline">
-                      <Field label={t("drawer.rescheduleDate")} required>
+            ? [
+                {
+                  id: "reschedule",
+                  label: t("drawer.reschedule"),
+                  panel: (
+                    <form
+                      id="bk-reschedule-form"
+                      noValidate
+                      className="s-form-stack"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void submitReschedule();
+                      }}
+                    >
+                      <div className="s-form-inline">
+                        <Field label={t("drawer.rescheduleDate")} required>
+                          {(props) => (
+                            <input
+                              {...props}
+                              className="field num"
+                              type="date"
+                              value={targetDate}
+                              onChange={(e) => setTargetDate(e.target.value)}
+                            />
+                          )}
+                        </Field>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={loadingSlots}
+                          onClick={() => void loadRescheduleSlots()}
+                        >
+                          {t("drawer.findSlots")}
+                        </Button>
+                      </div>
+                      <Field label={t("form.slotSelect")} required error={actionErr}>
                         {(props) => (
-                          <input
-                            {...props}
-                            className="field num"
-                            type="date"
-                            value={targetDate}
-                            onChange={(e) => setTargetDate(e.target.value)}
+                          <Select
+                            id={props.id}
+                            value={selectedSlotKey}
+                            onChange={setSelectedSlotKey}
+                            options={slotOptions}
+                            placeholder={t("form.slotSelect")}
+                            full
                           />
                         )}
                       </Field>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        disabled={loadingSlots}
-                        onClick={() => void loadRescheduleSlots()}
-                      >
-                        {t("drawer.findSlots")}
-                      </Button>
-                    </div>
-                    <Field label={t("form.slotSelect")} required error={actionErr}>
-                      {(props) => (
-                        <Select
-                          id={props.id}
-                          value={selectedSlotKey}
-                          onChange={setSelectedSlotKey}
-                          options={slotOptions}
-                          placeholder={t("form.slotSelect")}
-                          full
-                        />
+                      {actionErr && <ErrorNotice>{actionErr}</ErrorNotice>}
+                    </form>
+                  ),
+                },
+              ]
+            : [
+                {
+                  id: "summary",
+                  label: t("drawer.tabSummary"),
+                  panel: (
+                    <div className="s-form-stack">
+                      {loadingSub && <Loading>{t("app.loading")}</Loading>}
+                      <Detail
+                        label={detail.reference}
+                        items={[
+                          { key: "ref", term: t("col.reference"), value: <span className="num">{detail.reference}</span> },
+                          {
+                            key: "time",
+                            term: t("col.time"),
+                            value: (
+                              <span className="num">
+                                {detail.bookingDate} {detail.startTime}–{detail.endTime} ({detail.timezone})
+                              </span>
+                            ),
+                          },
+                          { key: "service", term: t("col.service"), value: detail.serviceName || "—" },
+                          { key: "outlet", term: t("col.outlet"), value: detail.outletName || "—" },
+                          {
+                            key: "assignee",
+                            term: t("col.assignee"),
+                            value:
+                              [detail.staffName, detail.resourceName].filter(Boolean).join(" / ") || "—",
+                          },
+                        ]}
+                      />
+                      {hasPaymentActivity && detail.status !== "cancelled" && (
+                        <Notice>{t("drawer.paidRescheduleNote")}</Notice>
                       )}
-                    </Field>
-                    {actionErr && <ErrorNotice>{actionErr}</ErrorNotice>}
-                  </form>
-                ),
-              }
-            : null
+                    </div>
+                  ),
+                },
+                {
+                  id: "payment",
+                  label: t("drawer.tabPayment"),
+                  panel: (
+                    <div className="s-form-stack">
+                      <Detail
+                        label={t("drawer.tabPayment")}
+                        items={[
+                          {
+                            key: "total",
+                            term: t("drawer.totalAmount"),
+                            value: (
+                              <span className="num">
+                                {formatMoneyMinor(
+                                  payment?.totalMinor ?? detail.priceMinor,
+                                  payment?.currency ?? detail.currency,
+                                )}
+                              </span>
+                            ),
+                          },
+                          {
+                            key: "paid",
+                            term: t("drawer.paidAmount"),
+                            value: (
+                              <span className="num">
+                                {formatMoneyMinor(
+                                  payment?.paidMinor ?? detail.paidMinor,
+                                  payment?.currency ?? detail.currency,
+                                )}
+                              </span>
+                            ),
+                          },
+                          {
+                            key: "outstanding",
+                            term: t("drawer.outstandingAmount"),
+                            value: (
+                              <span className="num">
+                                {formatMoneyMinor(
+                                  payment?.outstandingMinor ?? detail.outstandingMinor,
+                                  payment?.currency ?? detail.currency,
+                                )}
+                              </span>
+                            ),
+                          },
+                          {
+                            key: "refunded",
+                            term: t("drawer.refundedAmount"),
+                            value: (
+                              <span className="num">
+                                {formatMoneyMinor(
+                                  payment?.refundedMinor ?? detail.refundedMinor,
+                                  payment?.currency ?? detail.currency,
+                                )}
+                              </span>
+                            ),
+                          },
+                        ]}
+                      />
+                      <p className="s-note-muted">{t("drawer.paymentLedgerNote")}</p>
+                    </div>
+                  ),
+                },
+                {
+                  id: "history",
+                  label: t("drawer.tabHistory"),
+                  panel: (
+                    <Detail
+                      label={t("drawer.tabHistory")}
+                      items={[
+                        { key: "notes", term: t("drawer.notes"), value: detail.notes ?? t("drawer.noNotes") },
+                      ]}
+                    />
+                  ),
+                },
+              ]
         }
         menu={
-          canCancel
+          !rescheduling && canCancel
             ? [
                 {
                   key: "cancel",
@@ -395,8 +392,22 @@ export function BookingDetailDrawer({
             : undefined
         }
         secondary={
-          canReschedule ? (
+          rescheduling ? (
             <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={busyWrite}
+              onClick={() => {
+                setRescheduling(false);
+                setActionErr(null);
+              }}
+            >
+              {t("form.cancel")}
+            </Button>
+          ) : canReschedule ? (
+            <Button
+              type="button"
               variant="secondary"
               size="sm"
               onClick={() => {
@@ -409,9 +420,21 @@ export function BookingDetailDrawer({
           ) : undefined
         }
         primary={
-          <Button variant="primary" size="sm" onClick={onClose}>
-            {t("drawer.close")}
-          </Button>
+          rescheduling ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={busyWrite}
+              onClick={() => void submitReschedule()}
+            >
+              {t("drawer.applyReschedule")}
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" onClick={onClose}>
+              {t("drawer.close")}
+            </Button>
+          )
         }
         note={!canWrite ? t("drawer.ownerOnlyWrite") : undefined}
         onClose={onClose}

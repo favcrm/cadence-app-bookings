@@ -16,8 +16,8 @@
     {
       "name": "client.js",
       "media_type": "text/javascript",
-      "size": 127507,
-      "sha256": "sha256:46ecba85edbd5b43d3ab825b69a39eaeaff95dbb253e0c6073fd5d04744082a0"
+      "size": 127675,
+      "sha256": "sha256:2fa611211a150b560fcabb6a0b6aa30247e55418523e2b5f721bd16296dd5250"
     },
     {
       "name": "bookings.css",
@@ -27,7 +27,7 @@
     }
   ],
   "provenance": {
-    "source_digest": "sha256:af85c962c5917171ce05204f1650f863d1437e5184b4e0a408a092269cddcec6",
+    "source_digest": "sha256:7b0518379087cea7dcd115880a7d6c817d15e5f69596e8972c1ffe273f85ddaf",
     "sdk_digest": "sha256:fd65c974511e63b3996e9fa7e438fb4e39df5f508d11636116ef150fcc123e35",
     "toolchain_digest": "sha256:e21cfc8222db408abe6ba5a482520639d9cf4b96481c19aff4b4246af8a65e42"
   },
