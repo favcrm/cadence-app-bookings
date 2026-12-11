@@ -312,4 +312,30 @@ describe("FavCRM MCP bookings adapter", () => {
       hasGatewayActivity: true,
     });
   });
+
+  test("searchCustomers sends search parameter, filters non-individual accounts, and maps memberCode", async () => {
+    const calls = [];
+    const adapter = createFavcrmMcpAdapter(async (verb, args) => {
+      calls.push({ verb, args });
+      return {
+        ok: true,
+        result: {
+          structured_content: {
+            items: [
+              { id: "acc_ind", type: "individual", name: "Amy Cheung", memberCode: "M001" },
+              { id: "acc_co", type: "company", name: "Acme Corp", memberCode: "C001" },
+            ],
+          },
+          is_error: false,
+        },
+      };
+    });
+
+    const filtered = await adapter.searchCustomers(SYNTHETIC_CONNECTION, " Amy ");
+    expect(calls[0].args.arguments.arguments).toEqual({ search: "Amy", limit: 15 });
+    expect(filtered).toEqual([{ id: "acc_ind", name: "Amy Cheung", label: "M001" }]);
+
+    await adapter.searchCustomers(SYNTHETIC_CONNECTION, "   ");
+    expect(calls[1].args.arguments.arguments).toEqual({ limit: 15 });
+  });
 });

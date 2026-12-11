@@ -571,16 +571,23 @@ export function createFavcrmMcpAdapter(callHost: HostCall): BookingsProviderAdap
     },
 
     async searchCustomers(conn, query) {
-      const data = await runRead(conn, "search_members", { query, limit: 15 });
+      const trimmed = query.trim();
+      const data = await runRead(conn, "search_members", {
+        ...(trimmed ? { search: trimmed } : {}),
+        limit: 15,
+      });
       const items = Array.isArray(data.items) ? data.items : Array.isArray(data.members) ? data.members : [];
       return items
         .map((row): CustomerLookupItem | null => {
           const r = asRecord(row);
           if (!r || typeof r.id !== "string") return null;
+          if (typeof r.type === "string" && r.type !== "individual") return null;
           return {
             id: r.id,
             name: asString(r.name ?? r.displayName, r.id),
-            label: asNullableString(r.memberNumber ?? r.label) ?? undefined,
+            label:
+              asNullableString(r.memberCode ?? r.memberNumber ?? r.phone ?? r.email ?? r.label) ??
+              undefined,
           };
         })
         .filter((x): x is CustomerLookupItem => x !== null);
