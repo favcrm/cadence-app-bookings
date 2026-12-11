@@ -1,7 +1,7 @@
 ---
 app: bookings
 title: Bookings
-version: '0.1.3'
+version: '0.1.4'
 summary: Manage appointments, staff schedules, service catalogs, and session packages through your connected FavCRM account.
 needs:
   connections: []
@@ -26,6 +26,9 @@ listing:
     - file: assets/screenshot-schedule.svg
       caption: Live slot availability across locations, staff, and services
   changes:
+    - version: '0.1.4'
+      notes:
+        - Add Hong Kong Traditional Chinese (zh-HK) marketplace listing copy
     - version: '0.1.3'
       notes:
         - Invoke create and reschedule handlers directly so drawer actions work reliably in sandboxed iframes
@@ -56,6 +59,16 @@ listing:
         - 查看人員與場地排班，掌握即時可預約時段
         - 透過已驗證的客戶與時段查詢建立或改期預約
         - 取消預約前強制預覽影響摘要與退款說明，避免誤操作
+    zh-HK:
+      title: 預約管理
+      tagline: 集中管理預約清單、員工更表及預付套票 — Powered by FavCRM
+      summary: 透過已連結的 FavCRM 帳戶，跨分店統一管理每日預約清單、員工更表、服務項目及預付套票，支援即時查詢空檔時段、建立或更改預約，並於取消前預覽退款影響。
+      about: 預約管理為您的工作區提供跨分店預約清單、員工更表、場地排期、服務目錄及預付套票的統一控制台 — Powered by FavCRM。透過公開 OAuth 2.1 MCP 連結 FavCRM 後，Cadence 會即時顯示各分店可預約時段、預約詳情及付款摘要，同時將所有預約記錄、公開自助預約連結及客戶付款方式安全保留於 FavCRM。於 Cadence 或 FavCRM 撤銷授權即可中斷連線，本應用程式不會儲存任何憑證。
+      can:
+        - 即時整理跨分店的今日待確認預約清單與即將到來的預約行程
+        - 查閱員工更表與場地資源排期，掌握各時段即時空檔
+        - 透過已驗證的客戶資料與空檔查詢快速建立或更改預約
+        - 取消預約前必須先預覽實際退款影響與明細，防止誤刪操作
 ---
 
 # Bookings — Powered by FavCRM
